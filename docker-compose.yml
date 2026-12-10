@@ -1,0 +1,35 @@
+# Production-like stack: PHP/Apache web app + MySQL 8
+#   docker compose up -d --build      then open http://localhost:8080
+services:
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      DB_DRIVER: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: food_quality_db
+      DB_USER: fqcs
+      DB_PASS: change_this_password
+      APP_DEBUG: "false"
+      SEED_SAMPLE_DATA: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: food_quality_db
+      MYSQL_USER: fqcs
+      MYSQL_PASSWORD: change_this_password
+      MYSQL_ROOT_PASSWORD: change_this_root_password
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pchange_this_root_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  dbdata:
